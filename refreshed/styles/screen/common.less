@@ -610,7 +610,7 @@ a.sidebar-item { /* a for specificity */
 	.flex-align-items( initial );
 }
 
-#p-namespaces {
+#p-associated-pages {
 	.flex( @grow: 1, @shrink: 1 );
 }
 
@@ -632,7 +632,7 @@ a.sidebar-item { /* a for specificity */
 
 /* so #back-to-subject collapses correctly, per
 https://css-tricks.com/flexbox-truncated-text/ */
-#p-namespaces {
+#p-associated-pages {
 	min-width: 5em;
 }
 
@@ -644,14 +644,14 @@ https://css-tricks.com/flexbox-truncated-text/ */
 	max-width: 100%;
 }
 
-#p-namespaces a,
+#p-associated-pages a,
 #p-views a {
 	padding-top: 0;
 	display: inline-block;
 	.mixin-pretty-anchor( @border-side: vertical );
 }
 
-#p-namespaces li.selected a,
+#p-associated-pages li.selected a,
 #p-views li.selected a {
 	.mixin-pretty-anchor( @active: true, @border-side: vertical );
 }

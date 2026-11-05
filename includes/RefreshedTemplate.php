@@ -11,6 +11,43 @@ use MediaWiki\Title\Title;
 class RefreshedTemplate extends BaseTemplate {
 
 	/**
+	 * Backwards compatibility method to get personal tools the "classic way" that doesn't trigger
+	 * deprecation warnings (T422975).
+	 *
+	 * @return array
+	 */
+	private function getPersonalToolsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$personalTools = array_merge(
+			$cNav['user-interface-preferences'],
+			$cNav['user-page'],
+			$cNav['notifications'],
+			$cNav['user-menu']
+		);
+
+		return $this->getSkin()->getPersonalToolsForMakeListItem( $personalTools );
+	}
+
+	/**
+	 * Backwards compatibility method to get content actions the "classic way" that doesn't trigger
+	 * deprecation warnings (T423303).
+	 *
+	 * @return array
+	 */
+	private function getContentActionsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$contentActions = [];
+		$menus = $this->getSkin()->getOptions()['menus'];
+		$contentActionMenus = array_diff( $menus, [
+			'user-menu', 'notifications', 'user-interface-preferences', 'user-page'
+		] );
+		foreach ( $contentActionMenus as $key ) {
+			$contentActions = array_merge( $contentActions, $cNav[$key] );
+		}
+		return $contentActions;
+	}
+
+	/**
 	 * Parses MediaWiki:Refreshed-wiki-dropdown.
 	 * Forked from Games' parseSidebarMenu(), which in turn was forked from
 	 * Monaco's parseSidebarMenu(), but none of these three methods are
@@ -480,7 +517,7 @@ class RefreshedTemplate extends BaseTemplate {
 	 *  the dropdown tools, and the key "extra" contains the extra tools.
 	 */
 	private function getAndRearrangePersonalTools() {
-		$dropdownTools = $this->getPersonalTools();
+		$dropdownTools = $this->getPersonalToolsClassic();
 		$extraTools = [];
 		// list of tool names that should be removed from the dropdown tools and be
 		// added to the extra tools
@@ -671,8 +708,9 @@ class RefreshedTemplate extends BaseTemplate {
 
 		// populate the output array with tools
 		foreach ( $tools as $toolName => $toolDetails ) {
+			$id = $toolDetails['id'] ?? '';
 			// special case: if a key starts with "nstab-" then put it in namespaces
-			if ( strpos( $toolName, 'nstab-' ) === 0 ) {
+			if ( strpos( $id, 'nstab-' ) !== false ) {
 				if ( isset( $toolDetails['class'] ) ) {
 					$toolDetails['class'] .= ' ' . 'ca-subject';
 				} else {
@@ -912,7 +950,7 @@ class RefreshedTemplate extends BaseTemplate {
 
 		$pageTools = array_merge(
 			$this->data['content_navigation']['views'],
-			$this->data['content_actions'],
+			$this->getContentActionsClassic(),
 			$this->data['sidebar']['TOOLBOX']
 		);
 		$pageTools = $this->sortPageTools( $pageTools );
@@ -1238,7 +1276,7 @@ class RefreshedTemplate extends BaseTemplate {
 						</div>
 						<input type="checkbox" id="toolbox-dropdown-checkbox" class="refreshed-dropdown-checkbox refreshed-checkbox">
 						<div id="refreshed-toolbox" role="menubar">
-							<ul id="p-namespaces" class="toolbox-section">
+							<ul id="p-associated-pages" class="toolbox-section">
 								<?php
 								if ( $isTalkNamespace ) {  // if talk namespace
 									$this->renderBackToSubjectLink( $linkRenderer, $title );
